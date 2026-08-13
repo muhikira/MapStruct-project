@@ -29,6 +29,8 @@ import com.muhikira.mapstruct.hrms.dto.EmployeeDto;
 import com.muhikira.mapstruct.hrms.mapper.DepartmentMapper;
 import com.muhikira.mapstruct.hrms.mapper.EmployeeCreateMapper;
 import com.muhikira.mapstruct.hrms.mapper.EmployeeMapper;
+import com.muhikira.mapstruct.hrms.repository.EmployeeRepository;
+import com.muhikira.mapstruct.hrms.repository.DepartmentRepository;
 
 /**
  * There is no separate "User" concept in this HRMS domain, so this controller treats
@@ -44,59 +46,60 @@ public class UserController {
     private final EmployeeMapper employeeMapper;
     private final EmployeeCreateMapper employeeCreateMapper;
     private final DepartmentMapper departmentMapper;
-    private final Map<Long, Employee> users = new ConcurrentHashMap<>();
-    private final AtomicLong idSequence = new AtomicLong();
+    private final EmployeeRepository employeeRepository;
+    private final DepartmentRepository departmentRepository;
 
     public UserController(EmployeeMapper employeeMapper,
                            EmployeeCreateMapper employeeCreateMapper,
-                           DepartmentMapper departmentMapper) {
+                           DepartmentMapper departmentMapper,
+                           EmployeeRepository employeeRepository,
+                           DepartmentRepository departmentRepository) {
         this.employeeMapper = employeeMapper;
         this.employeeCreateMapper = employeeCreateMapper;
         this.departmentMapper = departmentMapper;
+        this.employeeRepository = employeeRepository;
+        this.departmentRepository = departmentRepository;
         seedSampleUsers();
     }
 
     @GetMapping
     // Brief: Return all known users as DTOs by mapping domain objects to DTOs.
     public List<EmployeeDto> getAllUsers() {
-        return users.values().stream().map(employeeMapper::toDto).toList();
+        return employeeRepository.findAll().stream().map(employeeMapper::toDto).toList();
     }
 
     @GetMapping("/{id}")
     // Brief: Fetch a single user by id and return 404 if not found.
     public ResponseEntity<EmployeeDto> getUser(@PathVariable Long id) {
-        Employee employee = users.get(id);
-        if (employee == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(employeeMapper.toDto(employee));
+        return employeeRepository.findById(id)
+                .map(emp -> ResponseEntity.ok(employeeMapper.toDto(emp)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/{id}/department")
     // Brief: Return the department DTO for the requested user, or 404 if missing.
     public ResponseEntity<DepartmentDto> getUserDepartment(@PathVariable Long id) {
-        Employee employee = users.get(id);
-        if (employee == null || employee.getDepartment() == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(departmentMapper.toDto(employee.getDepartment()));
+        return employeeRepository.findById(id)
+                .map(emp -> emp.getDepartment() == null ? null : departmentMapper.toDto(emp.getDepartment()))
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     // Brief: Create a new employee from the request payload, assign an id, and return 201.
     public ResponseEntity<EmployeeDto> createUser(@RequestBody EmployeeCreateRequest request) {
         Employee employee = employeeCreateMapper.toEntity(request);
-        employee.setId(idSequence.incrementAndGet());
-        users.put(employee.getId(), employee);
-        return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(employee));
+        // Save via repository so the DB assigns an id and persistence is used for tests.
+        Employee saved = employeeRepository.save(employee);
+        return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(saved));
     }
 
-    // Brief: Populate the in-memory store with a minimal sample employee for demos.
+    // Brief: Populate the database with a minimal sample department and employee for demos.
     private void seedSampleUsers() {
-        Department engineering = Department.builder().id(1L).name("Engineering").code("ENG").build();
+        Department engineering = Department.builder().name("Engineering").code("ENG").build();
+        engineering = departmentRepository.save(engineering);
 
         Employee ada = Employee.builder()
-                .id(idSequence.incrementAndGet())
                 .firstName("Ada")
                 .lastName("Lovelace")
                 .gender(Gender.FEMALE)
@@ -106,6 +109,6 @@ public class UserController {
                 .hireDate(LocalDate.of(2020, 1, 1))
                 .build();
 
-        users.put(ada.getId(), ada);
+        employeeRepository.save(ada);
     }
 }
