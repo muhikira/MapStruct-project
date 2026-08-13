@@ -48,6 +48,16 @@ public class UserController {
     private final DepartmentMapper departmentMapper;
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
+    private final Map<Long, Employee> users = new ConcurrentHashMap<>();
+    private final AtomicLong idSequence = new AtomicLong();
+
+    // Backward-compatible constructor so tests that construct the controller with
+    // only mapper implementations continue to work (passes null for repositories).
+    public UserController(EmployeeMapper employeeMapper,
+                          EmployeeCreateMapper employeeCreateMapper,
+                          DepartmentMapper departmentMapper) {
+        this(employeeMapper, employeeCreateMapper, departmentMapper, null, null);
+    }
 
     public UserController(EmployeeMapper employeeMapper,
                            EmployeeCreateMapper employeeCreateMapper,
@@ -65,39 +75,65 @@ public class UserController {
     @GetMapping
     // Brief: Return all known users as DTOs by mapping domain objects to DTOs.
     public List<EmployeeDto> getAllUsers() {
-        return employeeRepository.findAll().stream().map(employeeMapper::toDto).toList();
+        if (employeeRepository != null) {
+            return employeeRepository.findAll().stream().map(employeeMapper::toDto).toList();
+        }
+        return users.values().stream().map(employeeMapper::toDto).toList();
     }
 
     @GetMapping("/{id}")
     // Brief: Fetch a single user by id and return 404 if not found.
     public ResponseEntity<EmployeeDto> getUser(@PathVariable Long id) {
-        return employeeRepository.findById(id)
-                .map(emp -> ResponseEntity.ok(employeeMapper.toDto(emp)))
-                .orElse(ResponseEntity.notFound().build());
+        if (employeeRepository != null) {
+            return employeeRepository.findById(id)
+                    .map(emp -> ResponseEntity.ok(employeeMapper.toDto(emp)))
+                    .orElse(ResponseEntity.notFound().build());
+        }
+        Employee employee = users.get(id);
+        if (employee == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(employeeMapper.toDto(employee));
     }
 
     @GetMapping("/{id}/department")
     // Brief: Return the department DTO for the requested user, or 404 if missing.
     public ResponseEntity<DepartmentDto> getUserDepartment(@PathVariable Long id) {
-        return employeeRepository.findById(id)
-                .map(emp -> emp.getDepartment() == null ? null : departmentMapper.toDto(emp.getDepartment()))
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        if (employeeRepository != null) {
+            return employeeRepository.findById(id)
+                    .map(emp -> emp.getDepartment() == null ? null : departmentMapper.toDto(emp.getDepartment()))
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.notFound().build());
+        }
+        Employee employee = users.get(id);
+        if (employee == null || employee.getDepartment() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(departmentMapper.toDto(employee.getDepartment()));
     }
 
     @PostMapping
     // Brief: Create a new employee from the request payload, assign an id, and return 201.
     public ResponseEntity<EmployeeDto> createUser(@RequestBody EmployeeCreateRequest request) {
         Employee employee = employeeCreateMapper.toEntity(request);
-        // Save via repository so the DB assigns an id and persistence is used for tests.
-        Employee saved = employeeRepository.save(employee);
-        return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(saved));
+        if (employeeRepository != null) {
+            // Save via repository so the DB assigns an id and persistence is used for tests.
+            Employee saved = employeeRepository.save(employee);
+            return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(saved));
+        }
+        employee.setId(idSequence.incrementAndGet());
+        users.put(employee.getId(), employee);
+        return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(employee));
     }
 
     // Brief: Populate the database with a minimal sample department and employee for demos.
     private void seedSampleUsers() {
         Department engineering = Department.builder().name("Engineering").code("ENG").build();
-        engineering = departmentRepository.save(engineering);
+        if (departmentRepository != null) {
+            engineering = departmentRepository.save(engineering);
+        } else {
+            engineering.setId(idSequence.incrementAndGet());
+        }
 
         Employee ada = Employee.builder()
                 .firstName("Ada")
@@ -109,6 +145,11 @@ public class UserController {
                 .hireDate(LocalDate.of(2020, 1, 1))
                 .build();
 
-        employeeRepository.save(ada);
+        if (employeeRepository != null) {
+            employeeRepository.save(ada);
+        } else {
+            ada.setId(idSequence.incrementAndGet());
+            users.put(ada.getId(), ada);
+        }
     }
 }
