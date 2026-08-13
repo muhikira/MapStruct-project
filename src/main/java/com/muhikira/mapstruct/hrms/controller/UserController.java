@@ -129,6 +129,29 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(employee));
     }
 
+    // Brief: Accept a full EmployeeDto, map to entity, attach existing Department when provided, and save.
+    @PostMapping("/full")
+    public ResponseEntity<EmployeeDto> createFullUser(@RequestBody EmployeeDto employeeDto) {
+        Employee employee = employeeMapper.toEntity(employeeDto);
+        if (employeeRepository == null) {
+            // Fallback: populate in-memory store
+            employee.setId(idSequence.incrementAndGet());
+            if (employee.getDepartment() != null && employee.getDepartment().getId() == null) {
+                employee.getDepartment().setId(idSequence.incrementAndGet());
+            }
+            users.put(employee.getId(), employee);
+            return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(employee));
+        }
+
+        // If DTO included a department id, try to load the managed Department and use it
+        if (employeeDto.getDepartment() != null && employeeDto.getDepartment().getId() != null) {
+            departmentRepository.findById(employeeDto.getDepartment().getId()).ifPresent(employee::setDepartment);
+        }
+
+        Employee saved = employeeRepository.save(employee);
+        return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(saved));
+    }
+
     // Brief: Populate the database with a minimal sample department and employee for demos.
     private void seedSampleUsers() {
         Department engineering = Department.builder().name("Engineering").code("ENG").build();
