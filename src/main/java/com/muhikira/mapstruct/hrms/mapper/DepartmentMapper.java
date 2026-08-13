@@ -17,7 +17,9 @@ import com.muhikira.mapstruct.hrms.mapper.config.CentralMapperConfig;
 @Mapper(config = CentralMapperConfig.class, uses = {EmployeeMapper.class})
 public interface DepartmentMapper {
 
+    // Brief: Map a Department entity to its DTO, including employee collection mapping.
     DepartmentDto toDto(Department department);
 
+    // Brief: Map a DepartmentDto back to the domain entity.
     Department toEntity(DepartmentDto departmentDto);
 }

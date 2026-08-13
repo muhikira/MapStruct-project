@@ -18,7 +18,9 @@ import com.muhikira.mapstruct.hrms.mapper.config.CentralMapperConfig;
 @Mapper(config = CentralMapperConfig.class, uses = {DepartmentMapper.class})
 public interface CompanyMapper {
 
+    // Brief: Convert a Company entity to a DTO, delegating department mapping.
     CompanyDto toDto(Company company);
 
+    // Brief: Convert a CompanyDto back into the domain Company object.
     Company toEntity(CompanyDto companyDto);
 }

@@ -22,18 +22,23 @@ import com.muhikira.mapstruct.hrms.mapper.config.CentralMapperConfig;
 @Mapper(config = CentralMapperConfig.class, uses = {AddressMapper.class, GenderMapper.class})
 public interface EmployeeMapper {
 
+    // Brief: Map an Employee entity to its DTO representation.
     EmployeeDto toDto(Employee employee);
 
     @InheritInverseConfiguration(name = "toDto")
+    // Brief: Map an Employee DTO back to the entity form.
     Employee toEntity(EmployeeDto employeeDto);
 
+    // Brief: Update an existing Employee entity with values from the DTO (partial update).
     void updateEmployeeFromDto(EmployeeDto employeeDto, @MappingTarget Employee employee);
 
     // Department is mapped without its "employees" list here to avoid an
     // Employee <-> Department <-> Employee mapping cycle.
     @Mapping(target = "employees", ignore = true)
+    // Brief: Map Department to DTO while avoiding mapping back its employee list to prevent cycles.
     DepartmentDto departmentToDepartmentDto(Department department);
 
     @InheritInverseConfiguration(name = "departmentToDepartmentDto")
+    // Brief: Inverse mapping for departments; reconstructs the Department entity from DTO.
     Department departmentDtoToDepartment(DepartmentDto departmentDto);
 }

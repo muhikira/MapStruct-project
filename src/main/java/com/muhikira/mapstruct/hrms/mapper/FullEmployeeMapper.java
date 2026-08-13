@@ -25,5 +25,6 @@ public interface FullEmployeeMapper {
     @Mapping(target = "email", source = "contact.email")
     @Mapping(target = "phone", source = "contact.phone")
     @Mapping(target = "emergencyContact", source = "contact.emergencyContact")
+    // Brief: Merge Employee and ContactInfo into a single convenience DTO.
     FullEmployeeDto toFullDto(Employee employee, ContactInfo contact);
 }

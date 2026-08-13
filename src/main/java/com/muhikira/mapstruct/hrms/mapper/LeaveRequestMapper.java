@@ -27,6 +27,7 @@ public interface LeaveRequestMapper {
     LeaveRequestDto toDto(LeaveRequest leaveRequest);
 
     @Named("employeeFullName")
+    // Brief: Produce a readable full name for the employee (used in DTOs).
     default String employeeFullName(Employee employee) {
         return employee == null ? null : employee.getFirstName() + " " + employee.getLastName();
     }

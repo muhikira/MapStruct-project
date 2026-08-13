@@ -57,11 +57,13 @@ public class UserController {
     }
 
     @GetMapping
+    // Brief: Return all known users as DTOs by mapping domain objects to DTOs.
     public List<EmployeeDto> getAllUsers() {
         return users.values().stream().map(employeeMapper::toDto).toList();
     }
 
     @GetMapping("/{id}")
+    // Brief: Fetch a single user by id and return 404 if not found.
     public ResponseEntity<EmployeeDto> getUser(@PathVariable Long id) {
         Employee employee = users.get(id);
         if (employee == null) {
@@ -71,6 +73,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}/department")
+    // Brief: Return the department DTO for the requested user, or 404 if missing.
     public ResponseEntity<DepartmentDto> getUserDepartment(@PathVariable Long id) {
         Employee employee = users.get(id);
         if (employee == null || employee.getDepartment() == null) {
@@ -80,6 +83,7 @@ public class UserController {
     }
 
     @PostMapping
+    // Brief: Create a new employee from the request payload, assign an id, and return 201.
     public ResponseEntity<EmployeeDto> createUser(@RequestBody EmployeeCreateRequest request) {
         Employee employee = employeeCreateMapper.toEntity(request);
         employee.setId(idSequence.incrementAndGet());
@@ -87,6 +91,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(employee));
     }
 
+    // Brief: Populate the in-memory store with a minimal sample employee for demos.
     private void seedSampleUsers() {
         Department engineering = Department.builder().id(1L).name("Engineering").code("ENG").build();
 

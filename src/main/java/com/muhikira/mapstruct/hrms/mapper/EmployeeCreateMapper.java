@@ -24,5 +24,6 @@ public interface EmployeeCreateMapper {
     @Mapping(target = "salary", constant = "0")
     @Mapping(target = "hireDate", expression = "java(java.time.LocalDate.now())")
     @Mapping(target = "phone", defaultValue = "N/A")
+    // Brief: Create an Employee entity from the incoming creation request, applying defaults.
     Employee toEntity(EmployeeCreateRequest request);
 }

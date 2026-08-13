@@ -18,10 +18,12 @@ public interface GenderMapper {
     @ValueMapping(source = "MALE", target = "M")
     @ValueMapping(source = "FEMALE", target = "F")
     @ValueMapping(source = MappingConstants.ANY_REMAINING, target = "U")
+    // Brief: Map domain Gender enum to the compact DTO code.
     GenderDto toDto(Gender gender);
 
     @ValueMapping(source = "M", target = "MALE")
     @ValueMapping(source = "F", target = "FEMALE")
     @ValueMapping(source = MappingConstants.ANY_REMAINING, target = "OTHER")
+    // Brief: Map compact DTO gender code back to domain Gender enum.
     Gender toEntity(GenderDto genderDto);
 }

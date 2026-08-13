@@ -16,11 +16,13 @@ public class DateFormatMapper {
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd-MMM-yyyy");
 
     @Named("dateToString")
+    // Brief: Convert LocalDate to a readable string using the shared formatter.
     public String dateToString(LocalDate date) {
         return date == null ? null : date.format(FORMATTER);
     }
 
     @Named("stringToDate")
+    // Brief: Parse a formatted date string back into a LocalDate using the same formatter.
     public LocalDate stringToDate(String date) {
         return date == null ? null : LocalDate.parse(date, FORMATTER);
     }

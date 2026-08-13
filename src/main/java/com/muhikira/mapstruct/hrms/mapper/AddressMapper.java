@@ -13,7 +13,9 @@ import com.muhikira.mapstruct.hrms.mapper.config.CentralMapperConfig;
 @Mapper(config = CentralMapperConfig.class)
 public interface AddressMapper {
 
+    // Brief: Convert domain Address to AddressDto for outward-facing APIs.
     AddressDto toDto(Address address);
 
+    // Brief: Convert an AddressDto back into the domain Address entity.
     Address toEntity(AddressDto addressDto);
 }

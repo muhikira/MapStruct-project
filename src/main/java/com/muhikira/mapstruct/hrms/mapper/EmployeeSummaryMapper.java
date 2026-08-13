@@ -23,5 +23,6 @@ public interface EmployeeSummaryMapper {
     @Mapping(target = "fullName", expression = "java(employee.getFirstName() + \" \" + employee.getLastName())")
     @Mapping(source = "department.name", target = "departmentName")
     @Mapping(source = "hireDate", target = "hireDateFormatted", qualifiedByName = "dateToString")
+    // Brief: Produce a compact summary DTO for listings and brief displays.
     EmployeeSummaryDto toSummaryDto(Employee employee);
 }

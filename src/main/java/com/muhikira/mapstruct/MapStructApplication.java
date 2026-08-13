@@ -10,6 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class MapStructApplication {
 
+    // Brief: Application entry point that boots the Spring context and starts the app.
     public static void main(String[] args) {
         SpringApplication.run(MapStructApplication.class, args);
     }

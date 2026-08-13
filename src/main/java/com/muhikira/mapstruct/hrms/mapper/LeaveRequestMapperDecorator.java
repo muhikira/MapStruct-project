@@ -33,6 +33,7 @@ public abstract class LeaveRequestMapperDecorator implements LeaveRequestMapper 
     }
 
     @Override
+    // Brief: Decorates base mapping with derived fields (e.g., compute durationDays).
     public LeaveRequestDto toDto(LeaveRequest leaveRequest) {
         LeaveRequestDto dto = delegate.toDto(leaveRequest);
         if (dto != null && leaveRequest != null
