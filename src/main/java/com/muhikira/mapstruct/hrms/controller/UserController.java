@@ -32,6 +32,8 @@ import com.muhikira.mapstruct.hrms.mapper.EmployeeMapper;
 import com.muhikira.mapstruct.hrms.repository.EmployeeRepository;
 import com.muhikira.mapstruct.hrms.repository.DepartmentRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 /**
  * There is no separate "User" concept in this HRMS domain, so this controller treats
  * an Employee as the "user" being exposed over REST. It wires together the mappers
@@ -59,6 +61,7 @@ public class UserController {
         this(employeeMapper, employeeCreateMapper, departmentMapper, null, null);
     }
 
+    @Autowired
     public UserController(EmployeeMapper employeeMapper,
                            EmployeeCreateMapper employeeCreateMapper,
                            DepartmentMapper departmentMapper,
