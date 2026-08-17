@@ -1,6 +1,7 @@
 /*
- * Brief: Simple in-memory REST controller exposing Employee endpoints for demos.
- * Notes: Uses mappers to translate between domain objects and DTOs; not a full app.
+ * Brief: REST controller exposing Employee records as users for the HRMS demo.
+ * Notes: Uses MapStruct mappers and repository-backed persistence, with an
+ *        in-memory fallback for lightweight tests and demonstrations.
  */
 package com.muhikira.mapstruct.hrms.controller;
 
