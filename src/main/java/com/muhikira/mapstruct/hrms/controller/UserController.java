@@ -53,6 +53,10 @@ public class UserController {
     private final DepartmentRepository departmentRepository;
     private final Map<Long, Employee> users = new ConcurrentHashMap<>();
     private final AtomicLong idSequence = new AtomicLong();
+    // Separate id source for the in-memory department fallback so that employees are
+    // numbered starting at 1 (departments sharing idSequence would push the first
+    // seeded employee to id 2, breaking lookups by id).
+    private final AtomicLong departmentIdSequence = new AtomicLong();
 
     // Backward-compatible constructor so tests that construct the controller with
     // only mapper implementations continue to work (passes null for repositories).
@@ -138,7 +142,7 @@ public class UserController {
             // Fallback: populate in-memory store
             employee.setId(idSequence.incrementAndGet());
             if (employee.getDepartment() != null && employee.getDepartment().getId() == null) {
-                employee.getDepartment().setId(idSequence.incrementAndGet());
+                employee.getDepartment().setId(departmentIdSequence.incrementAndGet());
             }
             users.put(employee.getId(), employee);
             return ResponseEntity.status(HttpStatus.CREATED).body(employeeMapper.toDto(employee));
@@ -159,7 +163,7 @@ public class UserController {
         if (departmentRepository != null) {
             engineering = departmentRepository.save(engineering);
         } else {
-            engineering.setId(idSequence.incrementAndGet());
+            engineering.setId(departmentIdSequence.incrementAndGet());
         }
 
         Employee ada = Employee.builder()
